@@ -9,8 +9,15 @@ import (
 )
 
 func main() {
+
+	var id string = ""
+
+	if len(os.Args) > 1 {
+		id = os.Args[1]
+	}
+
 	userTrans := userSdk.NewHttpClient("http://localhost:8000", "")
-	user, err := userTrans.Get("8c7b134a-ef28-47b5-add5-97d327ea8b14")
+	user, err := userTrans.Get(id)
 
 	if err != nil {
 		if _, ok := errors.AsType[userSdk.ErrNotFound](err); ok {
