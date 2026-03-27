@@ -45,20 +45,21 @@ func (c *clientHttp) Get(id string) (*domain.Course, error) {
 	u := url.URL{}
 	u.Path += fmt.Sprintf("/courses/%s", id)
 	resp := c.client.Get(u.String())
+
 	if resp.Err != nil {
 		return nil, resp.Err
 	}
 
-	if resp.StatusCode == 404 {
-		return nil, ErrNotFound{Message: fmt.Sprintf("%s", resp)}
-	}
-
-	if resp.StatusCode > 299 {
+	if err := resp.FillUp(&dataResponse); err != nil {
 		return nil, fmt.Errorf("%s", resp)
 	}
 
-	if err := resp.FillUp(&dataResponse); err != nil {
-		return nil, err
+	if resp.StatusCode == 404 {
+		return nil, ErrNotFound{Message: fmt.Sprintf("%s", dataResponse.Message)}
+	}
+
+	if resp.StatusCode > 299 {
+		return nil, fmt.Errorf("%s", dataResponse.Message)
 	}
 
 	return dataResponse.Data.(*domain.Course), nil
